@@ -87,13 +87,16 @@ void main() {
     expect(photos.deleted, ['/app/photos/new-1.jpg', '/app/photos/new-2.jpg']);
   });
 
-  test('missing GPS or configuration prevents capture and upload', () async {
+  test('GPS failure discards capture; missing configuration prevents capture',
+      () async {
     location.error = const ScanFailure(ScanFailureKind.permission, 'denied');
     await expectLater(scan(), throwsA(isA<ScanFailure>()));
     location.error = null;
     analyzer.isConfigured = false;
     await expectLater(scan(), throwsA(isA<ScanFailure>()));
-    expect(captures, 0);
+    expect(captures, 1);
+    expect(photos.discarded, ['/cache/capture-1.jpg']);
+    expect((await database.loadPaddock()).spots, isEmpty);
     expect(photos.prepared, 0);
     expect(analyzer.calls, 0);
   });

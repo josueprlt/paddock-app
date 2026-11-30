@@ -64,12 +64,12 @@ class ScannerWorkflow {
     bool committed = false;
     try {
       cancellation.check();
-      onStage?.call(ScanStage.locating);
-      final position = await location.currentLocation();
-      cancellation.check();
       onStage?.call(ScanStage.capturing);
       rawPath = await capture();
       final capturedAt = _clock().toUtc();
+      cancellation.check();
+      onStage?.call(ScanStage.locating);
+      final position = await location.currentLocation();
       cancellation.check();
       onStage?.call(ScanStage.compressing);
       photo = await photos.prepare(rawPath);

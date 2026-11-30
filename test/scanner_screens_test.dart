@@ -10,6 +10,7 @@ import 'package:paddock/core/router/app_router.dart';
 import 'package:paddock/core/router/app_routes.dart';
 import 'package:paddock/core/theme/app_theme.dart';
 import 'package:paddock/features/scanner/data/scanner_camera.dart';
+import 'package:paddock/features/scanner/data/spot_location_service.dart';
 import 'package:paddock/features/scanner/data/scanner_workflow.dart';
 import 'package:paddock/features/scanner/domain/car_analysis_result.dart';
 import 'package:paddock/features/scanner/domain/scan_failure.dart';
@@ -49,6 +50,40 @@ Future<void> pumpReveal(WidgetTester tester, MemoryScanHarness harness,
 }
 
 void main() {
+  testWidgets('photo freezes before GPS and stays frozen during analysis',
+      (tester) async {
+    final harness = MemoryScanHarness();
+    final position = Completer<SpotLocation>();
+    final analysis = Completer<CarAnalysisResult>();
+    harness.location.response = position;
+    harness.analyzer.respond = () => analysis.future;
+    final camera = FakeCamera();
+    await pumpScanner(tester, harness, () => camera);
+    await tester.tap(find.byKey(const ValueKey('capture-car')));
+    await tester.pump();
+    expect(camera.captures, 1);
+    expect(harness.location.calls, 1);
+    expect(harness.analyzer.calls, 0);
+    expect(find.byKey(const ValueKey('captured-photo')), findsOneWidget);
+    expect(find.byKey(const ValueKey('fake-camera-preview')), findsNothing);
+    expect(find.text('Recherche de votre position…'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('capture-car')));
+    expect(camera.captures, 1);
+    position.complete(const SpotLocation(43.7384, 7.4246));
+    await tester.pump();
+    expect(find.text('Identification du véhicule…'), findsOneWidget);
+    expect(find.byKey(const ValueKey('captured-photo')), findsOneWidget);
+    analysis
+        .completeError(const ScanFailure(ScanFailureKind.network, 'offline'));
+    await tester.pumpAndSettle();
+    expect(find.text('offline'), findsOneWidget);
+    expect(find.byKey(const ValueKey('captured-photo')), findsNothing);
+    expect(find.byKey(const ValueKey('fake-camera-preview')), findsOneWidget);
+    expect(harness.saves, 0);
+    expect(harness.photos.discarded, ['/cache/live.jpg']);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('live shutter, flash and saved reveal form one working route',
       (tester) async {
     final harness = MemoryScanHarness();

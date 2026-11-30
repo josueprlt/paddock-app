@@ -30,8 +30,8 @@ class ScanCancellation {
 }
 
 enum ScanStage {
-  locating('Recherche de votre position…'),
   capturing('Capture de la rencontre…'),
+  locating('Recherche de votre position…'),
   compressing('Préparation de la photo…'),
   analyzing('Identification du véhicule…'),
   saving('Ajout à votre Paddock…');

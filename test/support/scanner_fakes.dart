@@ -71,9 +71,13 @@ class FakePhotos implements PhotoStore {
 
 class FakeLocation implements SpotLocationService {
   Object? error;
+  Completer<SpotLocation>? response;
+  int calls = 0;
   @override
   Future<SpotLocation> currentLocation() async {
+    calls++;
     if (error != null) throw error!;
+    if (response != null) return response!.future;
     return const SpotLocation(43.7384, 7.4246);
   }
 }

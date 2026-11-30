@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
@@ -25,6 +26,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
   bool _busy = false, _flash = false, _flashBusy = false;
   double _zoom = 1;
   bool _zoomBusy = false;
+  String? _capturedPhotoPath;
   ScanStage? _stage;
   ScanFailure? _failure;
   ScanCancellation? _cancellation;
@@ -159,7 +161,8 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
     setState(() {
       _busy = true;
       _failure = null;
-      _stage = ScanStage.locating;
+      _capturedPhotoPath = null;
+      _stage = ScanStage.capturing;
     });
     try {
       final outcome = await workflow.scan(
@@ -168,8 +171,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
           if (mounted) setState(() => _stage = stage);
         },
         capture: () async {
-          // A permission dialog can temporarily release the camera. Wait for
-          // the serialized lifecycle work before taking the actual picture.
+          // Finish any camera initialization before triggering the shutter.
           await _cameraWork;
           cancellation.check();
           if (_camera == null && _foreground) await _queueCamera(open: true);
@@ -179,7 +181,9 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
             throw const ScanFailure(ScanFailureKind.camera,
                 'Revenez au scanner pour prendre la photo.');
           }
-          return camera.capture();
+          final path = await camera.capture();
+          if (mounted) setState(() => _capturedPhotoPath = path);
+          return path;
         },
       );
       if (!mounted) {
@@ -212,6 +216,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
         setState(() {
           _busy = false;
           _stage = null;
+          _capturedPhotoPath = null;
         });
       }
     }
@@ -246,8 +251,19 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
       child: Scaffold(
         backgroundColor: AppColors.background,
         body: Stack(children: [
-          if (_camera != null) Positioned.fill(child: _camera!.preview()),
-          if (_camera != null)
+          if (_capturedPhotoPath != null)
+            Positioned.fill(
+                child: Image.file(
+              File(_capturedPhotoPath!),
+              key: const ValueKey('captured-photo'),
+              fit: BoxFit.cover,
+              gaplessPlayback: true,
+              errorBuilder: (_, __, ___) =>
+                  const ColoredBox(color: Colors.black),
+            ))
+          else if (_camera != null)
+            Positioned.fill(child: _camera!.preview()),
+          if (_camera != null || _capturedPhotoPath != null)
             const Positioned.fill(
                 child: DecoratedBox(
                     decoration: BoxDecoration(
