@@ -89,9 +89,10 @@ class SpotsMapScreen extends ConsumerWidget {
                                       (MediaQuery.sizeOf(context).height * .52)
                                           .clamp(220, 600),
                                   child: SpotsMapCanvas(
-                                      key: ValueKey(entries
-                                          .map((e) => e.spot.id)
-                                          .join('|')),
+                                      key: ValueKey((
+                                        apiKey,
+                                        entries.map((e) => e.spot.id).join('|')
+                                      )),
                                       groups: groups,
                                       apiKey: apiKey,
                                       tiles: tiles,

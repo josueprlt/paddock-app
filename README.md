@@ -160,7 +160,7 @@ Le provider construit une seule implémentation de `CarAnalyzer` :
 
 OpenAI a été ajouté après des indisponibilités rencontrées avec Gemini. Les deux
 restent disponibles, mais **le défaut du code est toujours Gemini**. Le modèle
-et le fournisseur sont choisis à la compilation, sans bascule automatique : cela
+et le fournisseur sont modifiables dans **Profil → IA et carte**, sans bascule automatique : cela
 rend explicites le destinataire des photos et le service consommant le quota.
 
 Le schéma JSON facilite la validation des champs. Il ne garantit pas que la
@@ -174,6 +174,23 @@ est un paramètre de la requête OpenAI, pas une promesse générale d’absence
 traitement ou de rétention côté fournisseur.
 
 ## Configuration et lancement
+
+Pour les testeurs, ouvrir **Profil → bouton réglages « IA et carte »** : choisir
+OpenAI ou Gemini, renseigner le modèle, la clé IA et la clé CARTO, puis enregistrer.
+Les réglages sont conservés via le stockage sécurisé du téléphone et prennent effet
+sans recompilation. Les clés des deux fournisseurs sont conservées séparément.
+Vider une clé puis enregistrer désactive le service correspondant. Enregistrer ne
+vérifie pas la validité des clés : un essai réel reste nécessaire. Le modèle doit
+accepter les images et le format JSON structuré utilisé par le service.
+
+Un APK pour les testeurs peut être compilé sans clés : `flutter build apk --debug`.
+Les valeurs `--dart-define` ci-dessous servent uniquement de configuration initiale
+lorsqu’aucun réglage local n’a été enregistré. Les réglages locaux prennent ensuite
+priorité, y compris les clés laissées vides. Les appels restent directs : partager
+une clé donne accès à son quota. Utiliser des clés dédiées aux essais et les révoquer
+à la fin de la bêta. Les sauvegardes automatiques Android sont désactivées pour
+éviter de restaurer des secrets chiffrés sans leur clé système.
+
 
 Installer Flutter, les outils Android et un JDK 17 compatible avec la chaîne de
 compilation. Pour iOS, un Mac avec Xcode et CocoaPods est nécessaire. Les valeurs

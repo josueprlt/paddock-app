@@ -10,6 +10,7 @@ import '../providers/car_actions_provider.dart';
 import 'widgets/car_card_widget.dart';
 import 'widgets/collection_state.dart';
 import 'widgets/spot_mini_map.dart';
+import '../../map/providers/map_provider.dart';
 
 class CarDetailScreen extends ConsumerStatefulWidget {
   const CarDetailScreen({required this.carId, super.key});
@@ -246,7 +247,11 @@ class _CarDetailScreenState extends ConsumerState<CarDetailScreen> {
                                       const Text('Aucune position enregistrée.')
                                     else ...[
                                       SpotMiniMap(
-                                          key: ValueKey(selected.id),
+                                          key: ValueKey((
+                                            selected.id,
+                                            ref.watch(mapApiKeyProvider)
+                                          )),
+                                          apiKey: ref.watch(mapApiKeyProvider),
                                           spot: selected,
                                           color: rarityColor(car.rarity)),
                                       const SizedBox(height: 12),

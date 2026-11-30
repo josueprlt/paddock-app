@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../paddock/providers/paddock_provider.dart';
 import '../../paddock/presentation/widgets/collection_state.dart';
 import 'widgets/badge_card.dart';
+import 'service_settings_screen.dart';
 import 'widgets/profile_parts.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -22,7 +23,14 @@ class ProfileScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-        appBar: AppBar(title: const Text('Mon profil')),
+        appBar: AppBar(title: const Text('Mon profil'), actions: [
+          IconButton(
+              tooltip: 'IA et carte',
+              icon: const Icon(Icons.settings_outlined),
+              onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                      builder: (_) => const ServiceSettingsScreen()))),
+        ]),
         body: SafeArea(
             top: false,
             bottom: false,

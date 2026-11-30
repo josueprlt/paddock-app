@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:paddock/core/config/service_settings.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,9 +30,11 @@ http.Response reply(Object data, {String status = 'completed'}) =>
         200,
         headers: {'content-type': 'application/json; charset=utf-8'});
 void main() {
-  test('provider selects the configured service', () {
+  test('provider selects the configured service', () async {
+    FlutterSecureStorage.setMockInitialValues({});
     final container = ProviderContainer();
     addTearDown(container.dispose);
+    await container.read(serviceSettingsProvider.future);
     expect(
         container.read(carAnalyzerProvider),
         AppConfig.carAiProvider == 'openai'

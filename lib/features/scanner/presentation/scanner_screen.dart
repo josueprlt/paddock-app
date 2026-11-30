@@ -237,10 +237,20 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(carAnalyzerProvider, (previous, next) {
+      if (previous?.isConfigured != true &&
+          next.isConfigured &&
+          _camera == null &&
+          !_busy) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _queueCamera(open: true);
+        });
+      }
+    });
     final configured = ref.watch(carAnalyzerProvider).isConfigured;
     final error = !configured
         ? const ScanFailure(ScanFailureKind.configuration,
-            'L’identification n’est pas configurée sur cet appareil.')
+            'Configurez votre fournisseur et votre clé IA dans Profil → IA et carte.')
         : _failure;
     final saving = _busy && _stage == ScanStage.saving;
     return PopScope(

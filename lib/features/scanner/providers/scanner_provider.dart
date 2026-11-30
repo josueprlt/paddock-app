@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../core/config/app_config.dart';
+import '../../../core/config/service_settings.dart';
 import '../../paddock/providers/paddock_provider.dart';
 import '../data/gemini_car_service.dart';
 import '../data/openai_car_service.dart';
@@ -8,12 +8,17 @@ import '../data/scanner_camera.dart';
 import '../data/scanner_workflow.dart';
 import '../data/spot_location_service.dart';
 
-final carAnalyzerProvider =
-    Provider<CarAnalyzer>((ref) => switch (AppConfig.carAiProvider) {
-          'openai' => OpenAiCarService(),
-          'gemini' => GeminiCarService(),
-          _ => GeminiCarService(apiKey: ''),
-        });
+final carAnalyzerProvider = Provider<CarAnalyzer>((ref) {
+  final settings = ref.watch(serviceSettingsProvider).valueOrNull;
+  if (settings == null) return OpenAiCarService(apiKey: '');
+  return switch (settings.provider) {
+    'openai' =>
+      OpenAiCarService(apiKey: settings.openaiKey, model: settings.openaiModel),
+    'gemini' => GeminiCarService(
+        apiKey: settings.geminiKey, modelName: settings.geminiModel),
+    _ => OpenAiCarService(apiKey: ''),
+  };
+});
 final photoStoreProvider = Provider<PhotoStore>((ref) => LocalPhotoStore());
 final spotLocationProvider =
     Provider<SpotLocationService>((ref) => DeviceSpotLocationService());

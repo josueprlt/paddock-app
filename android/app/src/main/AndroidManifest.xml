@@ -17,6 +17,7 @@
 
     <application
         android:label="Paddock"
+        android:allowBackup="false"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <!-- Camera preview is black with Vulkan/Impeller on the Galaxy S9. -->
